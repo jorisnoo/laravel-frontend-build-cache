@@ -11,11 +11,10 @@ manifest, and stores the result for later deployments.
 
 ## Installation
 
-Install the stable GitHub release through Composer's VCS support:
+Install the package from Packagist:
 
 ```bash
-composer config repositories.frontend-build-cache vcs https://github.com/jorisnoo/laravel-frontend-build-cache
-composer require jorisnoo/laravel-frontend-build-cache:^0.1
+composer require jorisnoo/laravel-frontend-build-cache
 ```
 
 Laravel discovers the service provider automatically.
