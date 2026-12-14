@@ -9,13 +9,14 @@ use RuntimeException;
 
 final class FrontendBuildCache
 {
-    private const VERSION = 2;
+    private const VERSION = 3;
 
     /** @var list<string> */
     private readonly array $outputs;
 
     /**
      * @param  list<string>  $additionalOutputs
+     * @param  list<string>  $environmentPrefixes
      */
     public function __construct(
         private readonly string $root,
@@ -23,6 +24,7 @@ final class FrontendBuildCache
         private readonly string $outputDirectory = 'public/build',
         private readonly string $manifest = 'public/build/manifest.json',
         array $additionalOutputs = [],
+        private readonly array $environmentPrefixes = ['VITE_'],
     ) {
         $this->outputs = [$outputDirectory, ...$additionalOutputs];
         $directories = [rtrim($this->cacheDirectory, '/')];
@@ -83,6 +85,22 @@ final class FrontendBuildCache
         $context = hash_init('sha256');
         hash_update($context, 'laravel-frontend-build-cache-v'.self::VERSION."\0");
         hash_update($context, serialize([$installCommand, $buildCommand, $this->outputs, $this->manifest])."\0");
+
+        // Include exported values and variables loaded by the framework
+        // that Symfony Process passes to the build. Never print their values.
+        $variables = $_ENV + getenv();
+        // Vite uses NODE_ENV for import.meta.env.PROD and DEV regardless of envPrefix.
+        $environment = array_intersect_key($variables, ['NODE_ENV' => true]);
+        foreach ($variables as $name => $value) {
+            foreach ($this->environmentPrefixes as $prefix) {
+                if ($prefix !== '' && str_starts_with((string) $name, $prefix)) {
+                    $environment[$name] = $value;
+                    break;
+                }
+            }
+        }
+        ksort($environment, SORT_STRING);
+        hash_update($context, serialize($environment)."\0");
 
         foreach ($this->inputFiles($inputs) as $relativePath => $input) {
             hash_update($context, $relativePath."\0");

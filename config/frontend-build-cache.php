@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'environment_prefixes' => ['VITE_'],
+
     'inputs' => [
         'package.json',
         'package-lock.json',

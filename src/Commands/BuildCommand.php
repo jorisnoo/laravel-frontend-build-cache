@@ -31,6 +31,7 @@ class BuildCommand extends Command
                 $this->configString('output_directory'),
                 $this->configString('manifest'),
                 $additionalOutputs,
+                $this->configArray('environment_prefixes', ['VITE_']),
             );
             $inputs = $cache->inputs(
                 $this->configArray('inputs'),
@@ -129,11 +130,12 @@ class BuildCommand extends Command
     }
 
     /**
+     * @param  string[]|null  $default
      * @return string[]
      */
-    private function configArray(string $key): array
+    private function configArray(string $key, ?array $default = null): array
     {
-        $value = config("frontend-build-cache.$key");
+        $value = config("frontend-build-cache.$key", $default);
 
         if (! is_array($value) || array_filter($value, fn ($item) => ! is_string($item)) !== []) {
             throw new \RuntimeException("frontend-build-cache.$key must be an array of strings.");

@@ -28,7 +28,7 @@ php artisan deploy:build
 ```
 
 The fingerprint includes the resolved install/build commands, output and manifest paths, npm
-and Composer lockfiles, package/config files, Vite environment files, and files under
+and Composer lockfiles, package/config files, Vite environment files, `NODE_ENV`, exported `VITE_` variables visible to PHP, and files under
 `app/`, `content/`, `lang/`, `resources/` and `routes/`. Missing inputs are skipped and symlinked
 inputs are followed. Add every other path scanned by Tailwind `@source` or imported by Vite
 to `inputs`/`input_patterns`. For example, list local path repositories or patched vendor
@@ -59,7 +59,8 @@ php artisan vendor:publish --tag=frontend-build-cache-config
 
 The published `config/frontend-build-cache.php` controls:
 
-- exact input paths and glob patterns;
+- exact input paths and glob patterns,
+- environment variable prefixes via `environment_prefixes` (include any custom Vite prefixes),
 - the build output and manifest paths;
 - an optional persistent cache directory;
 - install and build commands;

@@ -53,6 +53,35 @@ class FrontendBuildCacheTest extends TestCase
         $this->assertNotSame($first, $cache->fingerprint($inputs));
     }
 
+    public function test_it_tracks_environment_prefixes_independently_of_variable_order(): void
+    {
+        $original = $_ENV;
+        try {
+            $cache = new FrontendBuildCache($this->root, $this->cacheDirectory);
+            $_ENV['VITE_TEST_API'] = 'one';
+            $first = $cache->fingerprint([]);
+            $_ENV['PUBLIC_TEST_API'] = 'one';
+            $this->assertSame($first, $cache->fingerprint([]));
+            $_ENV['VITE_TEST_API'] = 'two';
+            $this->assertNotSame($first, $cache->fingerprint([]));
+
+            $custom = new FrontendBuildCache($this->root, $this->cacheDirectory, environmentPrefixes: ['PUBLIC_', 'VITE_']);
+            $second = $custom->fingerprint([]);
+            $_ENV['PUBLIC_TEST_API'] = 'two';
+            $this->assertNotSame($second, $custom->fingerprint([]));
+            $_ENV['PUBLIC_TEST_API'] = 'one';
+            $_ENV = array_reverse($_ENV, true);
+            $this->assertSame($second, $custom->fingerprint([]));
+
+            $_ENV['NODE_ENV'] = 'production';
+            $production = $custom->fingerprint([]);
+            $_ENV['NODE_ENV'] = 'development';
+            $this->assertNotSame($production, $custom->fingerprint([]));
+        } finally {
+            $_ENV = $original;
+        }
+    }
+
     public function test_it_includes_vite_environment_files(): void
     {
         file_put_contents($this->root.'/.env', 'VITE_API_URL=first');

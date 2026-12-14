@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-frontend-build-cache` will be documented in this file.
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+
+- Include exported `VITE_` variables and `NODE_ENV` in the build cache key. Set `environment_prefixes` to include custom Vite prefixes. The first deployment after upgrading rebuilds the cache.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added
