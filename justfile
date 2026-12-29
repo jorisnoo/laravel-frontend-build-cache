@@ -24,3 +24,7 @@ test-coverage:
     vendor/bin/pest --coverage
 
 check: lint-check analyse test
+
+# Run the checks GitHub runs, with the installed dependencies
+verify:
+    composer check
